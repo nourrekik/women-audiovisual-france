@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+.ipynb_checkpoints/
+.DS_Store
+
+# Fichiers générés
+projet_audiovisuel.db
+exemples_requetes.py
+DATA/20190308-stats.csv

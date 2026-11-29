@@ -1,0 +1,54 @@
+-- Mesures DAX du tableau de bord Power BI
+
+Total Declarations = SUM('public fact_genre_programme'[nb_declarations])
+----------------------
+Taux_Expression_Femmes_PrimeTime =
+CALCULATE(
+    [Taux_Expression_Femmes],
+    'public fact_hourstat'[hour] >= 18 && 'public fact_hourstat'[hour] <= 23
+)
+-----------------------
+Taux_Expression_Femmes = AVERAGE('public fact_genre_programme'[women_expression_rate])
+-----------------------
+Progression_Relative_Genre =
+VAR CroissanceFemmes = [Evolution_Parole_Femmes%]
+VAR CroissanceHommes =
+    VAR AnneeActuelleH = SUM('public fact_genre_programme'[men_speech_duration])
+    VAR AnneePrecedenteH = CALCULATE(SUM('public fact_genre_programme'[men_speech_duration]), SAMEPERIODLASTYEAR('public dim_annee'[year]))
+    RETURN DIVIDE(AnneeActuelleH - AnneePrecedenteH, AnneePrecedenteH, 0)
+RETURN
+CroissanceFemmes - CroissanceHommes
+------------------------
+Part_Voix_Femmes% =
+DIVIDE(
+    SUM('public fact_genre_programme'[women_speech_duration]),
+    SUM('public fact_genre_programme'[total_declarations_duration])
+)
+-----------------------
+Indice_Visibilite_Prime =
+VAR TauxHorsPrime =
+    CALCULATE(
+        [Taux_Expression_Femmes],
+        'public fact_hourstat'[hour] < 18 || 'public fact_hourstat'[hour] > 23
+    )
+RETURN
+DIVIDE([Taux_Expression_Femmes_PrimeTime], TauxHorsPrime, 0)
+--------------------------
+Evolution_Parole_Femmes% =
+VAR AnneeActuelle = SUM('public fact_genre_programme'[women_speech_duration])
+VAR AnneePrecedente =
+    CALCULATE(
+        SUM('public fact_genre_programme'[women_speech_duration]),
+        SAMEPERIODLASTYEAR('public dim_annee'[year])
+    )
+RETURN
+    DIVIDE(AnneeActuelle - AnneePrecedente, AnneePrecedente, 0)
+-------------------------
+Ecart_Temps_Parole =
+SUM('public fact_genre_programme'[men_speech_duration]) -
+SUM('public fact_genre_programme'[women_speech_duration])
+--------------------------
+Ecart_Parite_Demographique =
+[Part_Voix_Femmes%] - 0.517 -- En 2021, 51,7% de femmes en France
+
+
